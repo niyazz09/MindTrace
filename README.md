@@ -1,112 +1,140 @@
-# MindTrace — AI Emotional Wellbeing Companion
 
-MindTrace is a modern, premium AI-powered mental wellness companion. It is designed to help users log their daily thoughts, identify emotional trends, view patterns through an interactive dashboard, and receive guidance from **Trace**, a personalized AI companion.
+
+# 🧠 MindTrace
+
+### AI-Powered Emotional Wellbeing Companion
+
+MindTrace helps you log your daily thoughts, surface emotional patterns, and check in with **Trace** — a warm, context-aware AI companion that remembers your history and reflects it back with empathy, not clinical jargon.
+
+[![Backend CI](https://img.shields.io/github/actions/workflow/status/your-org/MindTrace/ci.yml?branch=main&label=backend%20CI)](../../actions)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](backend/requirements.txt)
+[![Next.js](https://img.shields.io/badge/next.js-14-black)](frontend/package.json)
+[![License](https://img.shields.io/badge/license-MIT-lightgrey)](#license)
+
+[Live Demo](#) · [Report a Bug](../../issues) · [Request a Feature](../../issues)
+
+
 
 ---
+
+## ✨ Overview
+
+MindTrace pairs a guided daily check-in with a persistent AI companion so that emotional patterns don't just get logged — they get *understood*. Every entry is analyzed for mood, tags, and tone, then folded into the context Trace uses in conversation and in weekly summaries.
+
+> **Non-clinical by design.** MindTrace is not a diagnostic or therapy tool. Messages are scanned for crisis language before ever reaching the AI model, and flagged conversations are routed straight to a crisis-intervention response instead of a model-generated reply.
 
 ## 🌟 Key Features
 
-1. **AI-Guided Conversational Check-In**: A conversational wizard where **Trace** asks guided questions, automatically detecting your mood score (1-5) and relevant wellbeing tags from natural responses.
-2. **Interactive SVG Donut Dashboard**: A visual representation of mood scale frequency distributions, featuring an average mood score indicator and percentage breakdowns.
-3. **Trace — Empathetic Companion**: A responsive, context-aware chatbot capable of referencing past emotional trends and providing supportive, non-clinical explanations of your wellbeing patterns.
-4. **Direct Report Exporter**: Download structured weekly narrative summaries, distribution breakdowns, and insights directly as `.txt` files to your computer.
-5. **Nuanced System Settings**: Dynamic visual controls including light/dark theme shifts, adjustable typography font scales, and customized AI response length, style, and tone preferences.
+| Feature | Description |
+|---|---|
+| 🗣️ **Guided Check-In** | A conversational wizard where Trace asks guided questions and auto-detects mood (1–5) and wellbeing tags from natural language. |
+| 📊 **Interactive Dashboard** | An SVG donut chart visualizing mood distribution, with average score and percentage breakdowns. |
+| 🤝 **Trace, the Companion** | A context-aware chatbot that references past entries and explains patterns supportively, without diagnosing. |
+| 📄 **Weekly Reports** | AI-generated narrative summaries and insights, exportable as `.txt` files. |
+| 🎛️ **Deep Personalization** | Light/dark themes, adjustable typography scale, and configurable AI tone, style, and response length. |
+| 🛡️ **Crisis Detection** | Keyword-based safety scanning intercepts high-risk messages before they reach the LLM. |
 
----
+## 🏗️ Tech Stack
 
-## 🏗️ Technical Architecture
+**Frontend** — Next.js 14 (App Router) · React · Tailwind CSS · Framer Motion · Context API for auth & settings state
 
-### Frontend (Next.js App Router)
-- **Framework**: Next.js 14 (React)
-- **Styling**: Vanilla Tailwind CSS & CSS Variables mapping
-- **Animations**: Framer Motion for premium micro-animations
-- **State & Auth**: Context API (`lib/auth-context`, `lib/settings-context`)
+**Backend** — FastAPI (Python 3.10+) · MongoDB Atlas via Motor (async) · JWT auth with bcrypt · Pydantic-validated schemas
 
-### Backend (FastAPI API)
-- **Framework**: FastAPI (Python 3.10+)
-- **Database**: MongoDB Atlas via Motor Async driver
-- **AI Integrations**: Groq Cloud utilizing `"llama-3.3-70b-versatile"` for completions, structured parsing with Pydantic schemas.
+**AI** — Groq Cloud (`llama-3.3-70b-versatile`) for structured JSON completions and streaming chat, with automatic mock-mode fallback for local development
 
----
+## 📁 Project Structure
+
+```
+MindTrace/
+├── backend/
+│   ├── app/
+│   │   ├── ai/           # AI provider abstraction, prompts, schemas
+│   │   ├── api/routes/   # FastAPI route handlers
+│   │   ├── core/         # config & security (JWT, hashing)
+│   │   ├── entities/     # DB models
+│   │   ├── repositories/ # Mongo data access layer
+│   │   ├── schemas/      # request/response models
+│   │   ├── services/     # business logic
+│   │   └── utils/        # crisis detection, helpers
+│   └── tests/
+└── frontend/
+    ├── app/               # Next.js App Router pages (chat, dashboard, journal, reports, settings)
+    ├── components/        # UI components
+    └── lib/               # API client, auth & settings contexts
+```
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Python 3.10 or higher
-- Node.js 18 or higher
-- MongoDB Atlas cluster URL
+- Python 3.10+
+- Node.js 18+
+- A MongoDB Atlas cluster
+- A Groq API key ([console.groq.com](https://console.groq.com))
 
----
+### 1. Backend
 
-### Backend Setup & Run
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate   # Windows: .\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
 
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
+Create `backend/.env`:
 
-2. Create and activate a Python virtual environment:
-   ```bash
-   python -m venv venv
-   # On Windows (PowerShell):
-   .\venv\Scripts\Activate.ps1
-   # On macOS/Linux:
-   source venv/bin/activate
-   ```
+```env
+MONGODB_URL="mongodb+srv://..."
+DATABASE_NAME="mindtrace"
+GROQ_API_KEY="gsk_..."
+SECRET_KEY="your-super-secret-jwt-key"
+ALLOWED_ORIGINS="http://localhost:3000"
+```
 
-3. Install required Python packages:
-   ```bash
-   pip install -r requirements.txt
-   ```
+```bash
+uvicorn app.main:app --reload --port 8000
+```
 
-4. Create a `.env` file in the `backend/` root directory:
-   ```env
-   MONGODB_URL="mongodb+srv://..."
-   GROQ_API_KEY="gsk_..."
-   JWT_SECRET="your-super-secret-jwt-key"
-   ```
+Swagger docs: **http://127.0.0.1:8000/docs**
 
-5. Launch the FastAPI development server:
-   ```bash
-   uvicorn app.main:app --reload --port 8000
-   ```
-   *The interactive Swagger documentation will be available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).*
+### 2. Frontend
 
----
+```bash
+cd frontend
+npm install
+```
 
-### Frontend Setup & Run
+Create `frontend/.env.local`:
 
-1. Navigate to the frontend directory:
-   ```bash
-   cd frontend
-   ```
+```env
+NEXT_PUBLIC_API_URL="http://localhost:8000"
+```
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
+```bash
+npm run dev
+```
 
-3. Create a `.env.local` file in the `frontend/` root:
-   ```env
-   NEXT_PUBLIC_API_URL="http://localhost:8000"
-   ```
-
-4. Launch the Next.js dev server:
-   ```bash
-   npm run dev
-   ```
-   *Open [http://localhost:3000](http://localhost:3000) in your browser to interact with the application.*
-
----
+Open **http://localhost:3000**
 
 ## 🧪 Testing
 
-Execute Python unit tests (ensuring the virtualenv is active in the `backend` folder):
 ```bash
+cd backend
 python -m pytest
 ```
 
----
+CI runs lint (Ruff) and the full pytest suite against a MongoDB service container on every push/PR to `main`.
 
 ## 🛡️ Non-Clinical Disclaimer
-MindTrace is **not** a clinical diagnostic tool or medical therapy service. In case of crisis, the companion automatically flags intervention protocols pointing users to crisis hotlines.
+
+MindTrace is **not** a clinical diagnostic tool or a substitute for professional mental health care. Messages indicating crisis, self-harm, or suicidal ideation are automatically flagged and routed to crisis-hotline resources rather than an AI-generated response.
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Please open an issue first for significant changes so we can discuss the approach.
+
+## 📄 License
+
+Distributed under the MIT License. See `LICENSE` for details.
+
+---
+
