@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     DATABASE_NAME: str = "mindtrace"
     GROQ_API_KEY: str
     
-    ALLOWED_ORIGINS: Union[str, List[str]] = "http://localhost:5173"
+    ALLOWED_ORIGINS: Union[str, List[str]] = "http://localhost:3000,http://localhost:5173,https://mind-trace-ashy.vercel.app,https://mind-trace-git-main-ascend24.vercel.app"
     
     @field_validator("ALLOWED_ORIGINS")
     @classmethod
