@@ -1,24 +1,91 @@
-# Logs
-logs
-*.log
+# =========================
+# Environment Variables
+# =========================
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env.local
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual Environments
+venv/
+.venv/
+ENV/
+env/
+
+# Python build
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# =========================
+# Node / Next.js / Vite
+# =========================
+node_modules/
+.next/
+out/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+
+# Package managers
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Editor directories and files
+# =========================
+# IDEs
+# =========================
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
+*.iml
+
+# =========================
+# OS
+# =========================
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+Thumbs.db
+Desktop.ini
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+
+# =========================
+# MongoDB
+# =========================
+*.wt
+*.lock
+
+# =========================
+# Firebase
+# =========================
+.firebase/
+
+# =========================
+# Misc
+# =========================
+*.swp
+*.swo
+*.bak
+*.tmp
