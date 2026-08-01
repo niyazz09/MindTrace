@@ -1,4 +1,5 @@
 from bson import ObjectId
+from pymongo.errors import DuplicateKeyError
 from datetime import date, datetime
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import List, Optional
@@ -23,19 +24,31 @@ class JournalRepository:
         else:
             entry_date = doc_date
 
+        try:
+            mood_val = MoodScale(doc["mood"])
+        except (ValueError, KeyError, TypeError):
+            mood_val = MoodScale.OKAY
+
+        parsed_tags = []
+        for t in doc.get("tags", []):
+            try:
+                parsed_tags.append(TagEnum(t))
+            except ValueError:
+                parsed_tags.append(TagEnum.OTHER)
+
         return JournalEntry(
             id=str(doc["_id"]),
             user_id=str(doc["user_id"]),
             date=entry_date,
-            mood=MoodScale(doc["mood"]),
-            tags=[TagEnum(t) for t in doc.get("tags", [])],
+            mood=mood_val,
+            tags=parsed_tags,
             note=doc.get("note", ""),
             ai_reflection=doc.get("ai_reflection"),
             ai_analysis=doc.get("ai_analysis"),  # Load structured analysis dict
             deleted=doc.get("deleted", False),
             deleted_at=doc.get("deleted_at"),
-            created_at=doc["created_at"],
-            updated_at=doc["updated_at"]
+            created_at=doc.get("created_at", datetime.utcnow()),
+            updated_at=doc.get("updated_at", datetime.utcnow())
         )
 
     def _to_document(self, entity: JournalEntry) -> dict:
@@ -45,7 +58,7 @@ class JournalRepository:
             "user_id": ObjectId(entity.user_id),
             "date": date_dt,
             "mood": int(entity.mood),
-            "tags": [t.value for t in entity.tags],
+            "tags": [t.value if hasattr(t, "value") else str(t) for t in entity.tags],
             "note": entity.note,
             "ai_reflection": entity.ai_reflection,
             "ai_analysis": entity.ai_analysis,  # Store structured analysis dict
@@ -57,6 +70,7 @@ class JournalRepository:
         if entity.id:
             doc["_id"] = ObjectId(entity.id)
         return doc
+
 
     async def get_by_id(self, entry_id: str) -> Optional[JournalEntry]:
         """Fetch a non-deleted journal entry by ID."""
@@ -121,9 +135,13 @@ class JournalRepository:
     async def create(self, entry: JournalEntry) -> JournalEntry:
         """Insert new journal entry."""
         doc = self._to_document(entry)
-        result = await self.collection.insert_one(doc)
-        entry.id = str(result.inserted_id)
-        return entry
+        try:
+            result = await self.collection.insert_one(doc)
+            entry.id = str(result.inserted_id)
+            return entry
+        except DuplicateKeyError as e:
+            from app.exceptions.journal import DuplicateEntryException
+            raise DuplicateEntryException("A journal entry already exists for this date") from e
 
     async def update(self, entry: JournalEntry) -> JournalEntry:
         """Replace database document with updated journal entity."""
@@ -131,8 +149,13 @@ class JournalRepository:
             raise ValueError("Invalid journal entry ID for database update.")
         entry.updated_at = datetime.utcnow()
         doc = self._to_document(entry)
-        await self.collection.replace_one({"_id": ObjectId(entry.id)}, doc)
-        return entry
+        try:
+            await self.collection.replace_one({"_id": ObjectId(entry.id)}, doc)
+            return entry
+        except DuplicateKeyError as e:
+            from app.exceptions.journal import DuplicateEntryException
+            raise DuplicateEntryException("A journal entry already exists for this date") from e
+
 
     async def delete(self, entry_id: str) -> bool:
         """Soft-delete journal entry by setting deleted=True."""
@@ -146,3 +169,14 @@ class JournalRepository:
             }}
         )
         return result.modified_count > 0
+
+    async def hard_delete_by_user_and_date(self, user_id: str, entry_date: date) -> None:
+        """Hard-delete any entry (including soft-deleted ones) for this user and date to prevent unique index conflicts."""
+        if not ObjectId.is_valid(user_id):
+            return
+        date_dt = datetime.combine(entry_date, datetime.min.time())
+        await self.collection.delete_many({
+            "user_id": ObjectId(user_id),
+            "date": date_dt
+        })
+

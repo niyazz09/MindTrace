@@ -27,6 +27,9 @@ class JournalService:
         if existing:
             raise DuplicateEntryException()
 
+        # Clean up any soft-deleted entries for this date to avoid duplicate unique key index violations
+        await self.journal_repo.hard_delete_by_user_and_date(user_id, entry_in.date)
+
         ai_reflection = "Reflection pending..."
 
         new_entry = JournalEntry(
@@ -40,6 +43,7 @@ class JournalService:
         )
 
         return await self.journal_repo.create(new_entry)
+
 
     async def analyze_journal(self, entry_id: str, user_id: str) -> None:
         """

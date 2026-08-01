@@ -126,3 +126,28 @@ async def test_analyze_text_endpoint(client: AsyncClient):
     assert data["mood"] == 4
     assert "social" in data["tags"]
 
+@pytest.mark.asyncio
+async def test_recreate_soft_deleted_journal_entry(client: AsyncClient):
+    headers = await get_auth_headers(client, "seeker@mindtrace.com", "seeker_one")
+    
+    payload = {
+        "date": "2026-07-31",
+        "mood": 4,
+        "tags": ["sleep"],
+        "note": "Initial entry log."
+    }
+    # Create entry
+    res_create1 = await client.post("/api/v1/journals/", json=payload, headers=headers)
+    assert res_create1.status_code == 201
+    entry_id = res_create1.json()["id"]
+    
+    # Soft delete
+    res_delete = await client.delete(f"/api/v1/journals/{entry_id}", headers=headers)
+    assert res_delete.status_code == 204
+    
+    # Re-create same-day entry (should succeed because the previous one was deleted)
+    res_create2 = await client.post("/api/v1/journals/", json=payload, headers=headers)
+    assert res_create2.status_code == 201
+    assert res_create2.json()["id"] != entry_id
+
+
