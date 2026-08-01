@@ -36,17 +36,21 @@ export async function loginUser(email: string, password: string): Promise<TokenR
 }
 
 /**
- * Simulated service to handle forgot password requests (FastAPI backend placeholder support).
+ * Request a password reset code.
  */
 export async function forgotPassword(email: string): Promise<{ message: string }> {
-  // Simulate network delay
-  await new Promise(resolve => setTimeout(resolve, 800));
-  
-  if (!email.includes('@') || !email.includes('.')) {
-    throw new Error('Please enter a valid email address.');
-  }
-  
-  return {
-    message: `Password reset instructions have been sent to ${email} (development simulation mode).`
-  };
+  return fetchAPI('/api/v1/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+/**
+ * Reset password using the code.
+ */
+export async function resetPassword(email: string, code: string, newPassword: string): Promise<{ message: string }> {
+  return fetchAPI('/api/v1/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ email, code, new_password: newPassword }),
+  });
 }

@@ -9,7 +9,7 @@ export function Card({ children, className, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        "bg-[#111111] border border-[#1E1E1E] rounded-2xl shadow-soft p-5 md:p-6",
+        "bg-card border border-border rounded-2xl shadow-soft p-5 md:p-6 text-foreground",
         className
       )}
       {...props}
@@ -27,18 +27,18 @@ interface StatCardProps {
   className?: string;
 }
 
-export function StatCard({ label, value, subtext, subtextColor = "#A1A1AA", className }: StatCardProps) {
+export function StatCard({ label, value, subtext, subtextColor, className }: StatCardProps) {
   return (
     <div
       className={cn(
-        "bg-[#111111] border border-[#1E1E1E] rounded-xl p-4 flex flex-col justify-between min-h-[102px]",
+        "bg-card border border-border rounded-xl p-4 flex flex-col justify-between min-h-[102px] text-foreground",
         className
       )}
     >
-      <span className="text-[10px] font-semibold text-[#525252] uppercase tracking-wide">{label}</span>
-      <p className="text-2xl font-bold text-[#FAFAFA] mt-1">{value}</p>
+      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{label}</span>
+      <p className="text-2xl font-bold text-foreground mt-1">{value}</p>
       {subtext && (
-        <p className="text-[9px] mt-1" style={{ color: subtextColor }}>
+        <p className="text-[9px] mt-1 text-muted-foreground">
           {subtext}
         </p>
       )}

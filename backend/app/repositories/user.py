@@ -77,3 +77,24 @@ class UserRepository:
         doc = self._to_document(user)
         await self.collection.replace_one({"_id": ObjectId(user.id)}, doc)
         return user
+
+    async def set_reset_code(self, email: str, code: str, expiry) -> None:
+        await self.collection.update_one(
+            {"email": email.strip().lower()},
+            {"$set": {"reset_code": code, "reset_expiry": expiry}}
+        )
+
+    async def get_reset_data(self, email: str) -> Optional[dict]:
+        doc = await self.collection.find_one({"email": email.strip().lower()})
+        if not doc:
+            return None
+        return {
+            "reset_code": doc.get("reset_code"),
+            "reset_expiry": doc.get("reset_expiry")
+        }
+
+    async def update_password(self, email: str, hashed_pw: str) -> None:
+        await self.collection.update_one(
+            {"email": email.strip().lower()},
+            {"$set": {"hashed_password": hashed_pw}, "$unset": {"reset_code": "", "reset_expiry": ""}}
+        )

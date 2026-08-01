@@ -72,7 +72,7 @@ class GroqProvider(AIProvider):
                     {"role": "system", "content": SYSTEM_REFLECT_PROMPT},
                     {"role": "user", "content": prompt}
                 ],
-                model=DEFAULT_AI_MODEL if DEFAULT_AI_MODEL else "llama3-70b-8192",
+                model=DEFAULT_AI_MODEL if DEFAULT_AI_MODEL else "llama-3.3-70b-versatile",
                 temperature=DEFAULT_TEMPERATURE,
                 response_format={"type": "json_object"}
             )
@@ -110,7 +110,7 @@ class GroqProvider(AIProvider):
         try:
             chat_completion = await self.client.chat.completions.create(
                 messages=messages,
-                model=DEFAULT_AI_MODEL if DEFAULT_AI_MODEL else "llama3-70b-8192",
+                model=DEFAULT_AI_MODEL if DEFAULT_AI_MODEL else "llama-3.3-70b-versatile",
                 temperature=DEFAULT_TEMPERATURE,
                 stream=True
             )
@@ -133,7 +133,7 @@ class GroqProvider(AIProvider):
                     {"role": "system", "content": GREETING_SYSTEM_PROMPT},
                     {"role": "user", "content": f"User history context summary:\n{context_summary}"}
                 ],
-                model=DEFAULT_AI_MODEL if DEFAULT_AI_MODEL else "llama3-70b-8192",
+                model=DEFAULT_AI_MODEL if DEFAULT_AI_MODEL else "llama-3.3-70b-versatile",
                 temperature=DEFAULT_TEMPERATURE
             )
             return chat_completion.choices[0].message.content.strip()
@@ -155,7 +155,7 @@ class GroqProvider(AIProvider):
                     {"role": "system", "content": SYSTEM_WEEKLY_REPORT_PROMPT},
                     {"role": "user", "content": f"User's weekly entries logs:\n{entries_summary}"}
                 ],
-                model=DEFAULT_AI_MODEL if DEFAULT_AI_MODEL else "llama3-70b-8192",
+                model=DEFAULT_AI_MODEL if DEFAULT_AI_MODEL else "llama-3.3-70b-versatile",
                 temperature=DEFAULT_TEMPERATURE,
                 response_format={"type": "json_object"}
             )

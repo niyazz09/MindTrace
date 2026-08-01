@@ -1,4 +1,4 @@
 # AI Layer Constants
-DEFAULT_AI_MODEL = "llama-3.1-70b-versatile"
+DEFAULT_AI_MODEL = "llama-3.3-70b-versatile"
 MAX_TOKEN_REFLECTION = 300
 DEFAULT_TEMPERATURE = 0.7

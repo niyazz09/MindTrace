@@ -34,14 +34,7 @@ export function JournalWizard({ onComplete, submitting }: JournalWizardProps) {
     scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const handleSend = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!inputValue.trim() || analyzing || submitting) return;
-
-    const userText = inputValue.trim();
-    setInputValue('');
-    setErrorMsg('');
-
+  const processStepResponse = async (userText: string) => {
     // Append user response
     setMessages(prev => [...prev, { role: 'user', content: userText }]);
 
@@ -107,6 +100,22 @@ export function JournalWizard({ onComplete, submitting }: JournalWizardProps) {
         }
       }, 800);
     }
+  };
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputValue.trim() || analyzing || submitting) return;
+
+    const userText = inputValue.trim();
+    setInputValue('');
+    setErrorMsg('');
+    await processStepResponse(userText);
+  };
+
+  const handleChoiceSelect = async (choice: string) => {
+    if (analyzing || submitting) return;
+    setErrorMsg('');
+    await processStepResponse(choice);
   };
 
   return (
@@ -180,6 +189,60 @@ export function JournalWizard({ onComplete, submitting }: JournalWizardProps) {
         <div ref={scrollRef} />
       </div>
 
+      {/* Choice suggestions bar */}
+      {!analyzing && !submitting && (
+        <div className="px-4 py-3 border-t border-[#1E1E1E]/40 bg-[#141414] flex flex-wrap gap-2 items-center justify-center">
+          {step === 1 && [
+            "Great! 😄",
+            "Busy & tired 😪",
+            "Stressed 😰",
+            "Just okay 😐",
+            "Struggling 😞"
+          ].map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              onClick={() => handleChoiceSelect(choice)}
+              className="px-3.5 py-1.5 rounded-full bg-[#1A1A1A] hover:bg-[#222] border border-[#1E1E1E] text-[10px] font-semibold text-[#A1A1AA] hover:text-[#FAFAFA] transition-all cursor-pointer"
+            >
+              {choice}
+            </button>
+          ))}
+          {step === 2 && [
+            "Working hard 💼",
+            "Family & friends 👥",
+            "Resting & self-care 🧘",
+            "Exams & study 📚",
+            "Exercising & health 🏃"
+          ].map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              onClick={() => handleChoiceSelect(choice)}
+              className="px-3.5 py-1.5 rounded-full bg-[#1A1A1A] hover:bg-[#222] border border-[#1E1E1E] text-[10px] font-semibold text-[#A1A1AA] hover:text-[#FAFAFA] transition-all cursor-pointer"
+            >
+              {choice}
+            </button>
+          ))}
+          {step === 3 && [
+            "Slept well, high energy ⚡",
+            "Tired, low energy 🥱",
+            "Struggled to sleep 🌙",
+            "Doing pretty good 👍",
+            "Feeling exhausted 💀"
+          ].map((choice) => (
+            <button
+              key={choice}
+              type="button"
+              onClick={() => handleChoiceSelect(choice)}
+              className="px-3.5 py-1.5 rounded-full bg-[#1A1A1A] hover:bg-[#222] border border-[#1E1E1E] text-[10px] font-semibold text-[#A1A1AA] hover:text-[#FAFAFA] transition-all cursor-pointer"
+            >
+              {choice}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Input Form footer */}
       <form onSubmit={handleSend} className="p-4 border-t border-[#1E1E1E] bg-[#141414] flex gap-2 items-center">
         <input
@@ -191,7 +254,7 @@ export function JournalWizard({ onComplete, submitting }: JournalWizardProps) {
               ? "Running Llama analysis..." 
               : submitting 
                 ? "Saving..." 
-                : "Type your check-in thoughts..."
+                : "Type custom thoughts or choose option above..."
           }
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}

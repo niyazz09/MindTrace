@@ -62,7 +62,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Synchronize CSS theme and font scaling classes with document root
+  // Synchronize CSS theme, font scaling, and motion preferences with document root
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const root = window.document.documentElement;
@@ -79,8 +79,15 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       // Update font scale classes
       root.classList.remove('text-sm-custom', 'text-base-custom', 'text-lg-custom');
       root.classList.add(`text-${settings.fontSize}-custom`);
+
+      // Update reduce motion class mapping
+      if (settings.reduceMotion) {
+        root.classList.add('reduce-motion');
+      } else {
+        root.classList.remove('reduce-motion');
+      }
     }
-  }, [settings.theme, settings.fontSize]);
+  }, [settings.theme, settings.fontSize, settings.reduceMotion]);
 
   // Update configuration parameters
   const updateSettings = (updates: Partial<UserSettings>) => {

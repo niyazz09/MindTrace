@@ -21,7 +21,8 @@ import {
   CheckCircle,
   Eye,
   Sliders,
-  Bell
+  Bell,
+  ChevronDown
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { useSettings, UserSettings } from '@/lib/settings-context';
@@ -279,14 +280,17 @@ export default function SettingsPage() {
                     <span className="text-xs font-bold text-[#FAFAFA] block">Theme Preferences</span>
                     <span className="text-[10px] text-[#A1A1AA]">Select light or dark layouts.</span>
                   </div>
-                  <select
-                    value={settings.theme}
-                    onChange={(e) => updateSettings({ theme: e.target.value as 'dark' | 'light' })}
-                    className="appearance-none bg-[#1A1A1A] border border-[#1E1E1E] rounded-lg px-3 py-1.5 text-xs text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#16C47F] cursor-pointer"
-                  >
-                    <option value="dark">Dark Theme</option>
-                    <option value="light">Light Theme</option>
-                  </select>
+                  <div className="relative w-40">
+                    <select
+                      value={settings.theme}
+                      onChange={(e) => updateSettings({ theme: e.target.value as 'dark' | 'light' })}
+                      className="appearance-none w-full bg-[#1A1A1A] border border-[#1E1E1E] rounded-lg pl-3 pr-8 py-1.5 text-xs text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#16C47F] cursor-pointer transition-all"
+                    >
+                      <option value="dark">Dark Theme</option>
+                      <option value="light">Light Theme</option>
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between border-t border-[#1E1E1E]/50 pt-4">
@@ -311,15 +315,18 @@ export default function SettingsPage() {
                     <span className="text-xs font-bold text-[#FAFAFA] block">Font Size</span>
                     <span className="text-[10px] text-[#A1A1AA]">Configure display text scale sizes.</span>
                   </div>
-                  <select
-                    value={settings.fontSize}
-                    onChange={(e) => updateSettings({ fontSize: e.target.value as 'sm' | 'base' | 'lg' })}
-                    className="appearance-none bg-[#1A1A1A] border border-[#1E1E1E] rounded-lg px-3 py-1.5 text-xs text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#16C47F] cursor-pointer"
-                  >
-                    <option value="sm">Small text</option>
-                    <option value="base">Standard</option>
-                    <option value="lg">Large text</option>
-                  </select>
+                  <div className="relative w-40">
+                    <select
+                      value={settings.fontSize}
+                      onChange={(e) => updateSettings({ fontSize: e.target.value as 'sm' | 'base' | 'lg' })}
+                      className="appearance-none w-full bg-[#1A1A1A] border border-[#1E1E1E] rounded-lg pl-3 pr-8 py-1.5 text-xs text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#16C47F] cursor-pointer transition-all"
+                    >
+                      <option value="sm">Small text</option>
+                      <option value="base">Standard</option>
+                      <option value="lg">Large text</option>
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between border-t border-[#1E1E1E]/50 pt-4">
@@ -327,17 +334,20 @@ export default function SettingsPage() {
                     <span className="text-xs font-bold text-[#FAFAFA] block">Primary Timezone</span>
                     <span className="text-[10px] text-[#A1A1AA]">Configure your calendar reference.</span>
                   </div>
-                  <select
-                    value={settings.timezone}
-                    onChange={(e) => updateSettings({ timezone: e.target.value })}
-                    className="appearance-none bg-[#1A1A1A] border border-[#1E1E1E] rounded-lg px-3 py-1.5 text-xs text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#16C47F] cursor-pointer"
-                  >
-                    <option value="UTC">UTC (GMT+0)</option>
-                    <option value="EST">EST (GMT-5)</option>
-                    <option value="PST">PST (GMT-8)</option>
-                    <option value="GMT">GMT (GMT+0)</option>
-                    <option value="IST">IST (GMT+5:30)</option>
-                  </select>
+                  <div className="relative w-40">
+                    <select
+                      value={settings.timezone}
+                      onChange={(e) => updateSettings({ timezone: e.target.value })}
+                      className="appearance-none w-full bg-[#1A1A1A] border border-[#1E1E1E] rounded-lg pl-3 pr-8 py-1.5 text-xs text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#16C47F] cursor-pointer transition-all"
+                    >
+                      <option value="UTC">UTC (GMT+0)</option>
+                      <option value="EST">EST (GMT-5)</option>
+                      <option value="PST">PST (GMT-8)</option>
+                      <option value="GMT">GMT (GMT+0)</option>
+                      <option value="IST">IST (GMT+5:30)</option>
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                  </div>
                 </div>
               </Card>
             </div>
@@ -355,15 +365,18 @@ export default function SettingsPage() {
                     <span className="text-xs font-bold text-[#FAFAFA] block">Dialogue Style</span>
                     <span className="text-[10px] text-[#A1A1AA]">Configure the companion style depth.</span>
                   </div>
-                  <select
-                    value={settings.aiStyle}
-                    onChange={(e) => updateSettings({ aiStyle: e.target.value as 'empathetic' | 'structured' | 'direct' })}
-                    className="appearance-none bg-[#1A1A1A] border border-[#1E1E1E] rounded-lg px-3 py-1.5 text-xs text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#16C47F] cursor-pointer"
-                  >
-                    <option value="empathetic">Empathetic & Warm</option>
-                    <option value="structured">Bullet Highlights</option>
-                    <option value="direct">Direct & Objective</option>
-                  </select>
+                  <div className="relative w-40">
+                    <select
+                      value={settings.aiStyle}
+                      onChange={(e) => updateSettings({ aiStyle: e.target.value as 'empathetic' | 'structured' | 'direct' })}
+                      className="appearance-none w-full bg-[#1A1A1A] border border-[#1E1E1E] rounded-lg pl-3 pr-8 py-1.5 text-xs text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#16C47F] cursor-pointer transition-all"
+                    >
+                      <option value="empathetic">Empathetic & Warm</option>
+                      <option value="structured">Bullet Highlights</option>
+                      <option value="direct">Direct & Objective</option>
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between border-t border-[#1E1E1E]/50 pt-4">
@@ -371,15 +384,18 @@ export default function SettingsPage() {
                     <span className="text-xs font-bold text-[#FAFAFA] block">Response Length</span>
                     <span className="text-[10px] text-[#A1A1AA]">Configure target prompt token sizes.</span>
                   </div>
-                  <select
-                    value={settings.aiLength}
-                    onChange={(e) => updateSettings({ aiLength: e.target.value as 'short' | 'medium' | 'detailed' })}
-                    className="appearance-none bg-[#1A1A1A] border border-[#1E1E1E] rounded-lg px-3 py-1.5 text-xs text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#16C47F] cursor-pointer"
-                  >
-                    <option value="short">Short (1-2 sentences)</option>
-                    <option value="medium">Medium paragraph</option>
-                    <option value="detailed">Detailed Analysis</option>
-                  </select>
+                  <div className="relative w-40">
+                    <select
+                      value={settings.aiLength}
+                      onChange={(e) => updateSettings({ aiLength: e.target.value as 'short' | 'medium' | 'detailed' })}
+                      className="appearance-none w-full bg-[#1A1A1A] border border-[#1E1E1E] rounded-lg pl-3 pr-8 py-1.5 text-xs text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#16C47F] cursor-pointer transition-all"
+                    >
+                      <option value="short">Short (1-2 sentences)</option>
+                      <option value="medium">Medium paragraph</option>
+                      <option value="detailed">Detailed Analysis</option>
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between border-t border-[#1E1E1E]/50 pt-4">
@@ -387,15 +403,18 @@ export default function SettingsPage() {
                     <span className="text-xs font-bold text-[#FAFAFA] block">Reflection Tone</span>
                     <span className="text-[10px] text-[#A1A1AA]">Select companion emotional target.</span>
                   </div>
-                  <select
-                    value={settings.aiTone}
-                    onChange={(e) => updateSettings({ aiTone: e.target.value as 'gentle' | 'objective' | 'motivational' })}
-                    className="appearance-none bg-[#1A1A1A] border border-[#1E1E1E] rounded-lg px-3 py-1.5 text-xs text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#16C47F] cursor-pointer"
-                  >
-                    <option value="gentle">Gentle Guidance</option>
-                    <option value="objective">Objective Analytics</option>
-                    <option value="motivational">Encouraging Motivation</option>
-                  </select>
+                  <div className="relative w-40">
+                    <select
+                      value={settings.aiTone}
+                      onChange={(e) => updateSettings({ aiTone: e.target.value as 'gentle' | 'objective' | 'motivational' })}
+                      className="appearance-none w-full bg-[#1A1A1A] border border-[#1E1E1E] rounded-lg pl-3 pr-8 py-1.5 text-xs text-[#FAFAFA] focus:outline-none focus:ring-1 focus:ring-[#16C47F] cursor-pointer transition-all"
+                    >
+                      <option value="gentle">Gentle Guidance</option>
+                      <option value="objective">Objective Analytics</option>
+                      <option value="motivational">Encouraging Motivation</option>
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                  </div>
                 </div>
               </Card>
             </div>

@@ -10,14 +10,14 @@ export function PageContainer({ children, className, glow = true, ...props }: Pa
   return (
     <div
       className={cn(
-        "min-h-screen bg-[#090909] text-[#FAFAFA] relative overflow-hidden flex flex-col",
+        "min-h-screen bg-background text-foreground relative overflow-hidden flex flex-col",
         className
       )}
       {...props}
     >
       {/* Decorative calm background glow */}
       {glow && (
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[350px] bg-[#16C47F]/5 rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[350px] bg-brand/5 rounded-full blur-[100px] pointer-events-none" />
       )}
       <div className="relative z-10 flex-1 flex flex-col">
         {children}
@@ -35,11 +35,11 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, action, className }: PageHeaderProps) {
   return (
-    <div className={cn("flex flex-col md:flex-row justify-between md:items-end gap-3.5 mb-6 pb-5 border-b border-[#1E1E1E]", className)}>
+    <div className={cn("flex flex-col md:flex-row justify-between md:items-end gap-3.5 mb-6 pb-5 border-b border-border", className)}>
       <div className="space-y-1">
-        <h1 className="text-xl font-bold tracking-tight text-[#FAFAFA]">{title}</h1>
+        <h1 className="text-xl font-bold tracking-tight text-foreground">{title}</h1>
         {description && (
-          <p className="text-xs text-[#A1A1AA] leading-relaxed">
+          <p className="text-xs text-muted-foreground leading-relaxed">
             {description}
           </p>
         )}

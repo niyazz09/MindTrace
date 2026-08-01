@@ -142,7 +142,7 @@ html.text-lg-custom {
 
 /* ── Scrollbar ── */
 ::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: #090909; }
+::-webkit-scrollbar-track { background: var(--background); }
 ::-webkit-scrollbar-thumb {
   background: #2a2a2a;
   border-radius: 3px;
@@ -189,4 +189,15 @@ html.text-lg-custom {
 .draw-on-enter {
   stroke-dasharray: 600;
   animation: draw-line 2s ease forwards;
+}
+
+/* ── Accessibility: Reduce Motion Override ── */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
 }
