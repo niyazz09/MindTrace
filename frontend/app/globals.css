@@ -1,0 +1,192 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background:   var(--background);
+  --color-foreground:   var(--foreground);
+  --color-card:         var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover:      var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary:      var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary:    var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted:        var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent:       var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive:  var(--destructive);
+  --color-border:       var(--border);
+  --color-input:        var(--input);
+  --color-ring:         var(--ring);
+
+  /* MindTrace brand */
+  --color-surface:      var(--surface);
+  --color-brand:        var(--brand);
+  --color-teal:         var(--teal);
+
+  --radius-sm:  calc(var(--radius) * 0.5);
+  --radius-md:  calc(var(--radius) * 0.75);
+  --radius-lg:  var(--radius);
+  --radius-xl:  calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 2.5);
+
+  --font-sans: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ── MindTrace — Calm Intelligence — always dark ── */
+:root {
+  color-scheme: dark;
+
+  --background:             #090909;
+  --surface:                #111111;
+  --brand:                  #16C47F;
+  --teal:                   #5EEAD4;
+
+  --foreground:             #FAFAFA;
+  --card:                   #111111;
+  --card-foreground:        #FAFAFA;
+  --popover:                #111111;
+  --popover-foreground:     #FAFAFA;
+  --primary:                #16C47F;
+  --primary-foreground:     #000000;
+  --secondary:              #1A1A1A;
+  --secondary-foreground:   #A1A1AA;
+  --muted:                  #1A1A1A;
+  --muted-foreground:       #A1A1AA;
+  --accent:                 #5EEAD4;
+  --accent-foreground:      #000000;
+  --destructive:            oklch(0.704 0.191 22.216);
+  --border:                 #1E1E1E;
+  --input:                  #1A1A1A;
+  --ring:                   #16C47F;
+  --radius:                 0.625rem;
+
+  --chart-1: #16C47F;
+  --chart-2: #5EEAD4;
+  --chart-3: #A3A3A3;
+  --chart-4: #737373;
+  --chart-5: #404040;
+}
+
+/* ── Light Mode Override ── */
+.light {
+  color-scheme: light;
+
+  --background:             #FAFAFA;
+  --surface:                #FFFFFF;
+  --brand:                  #12B070;
+  --teal:                   #0D9488;
+
+  --foreground:             #090909;
+  --card:                   #FFFFFF;
+  --card-foreground:        #090909;
+  --popover:                #FFFFFF;
+  --popover-foreground:     #090909;
+  --primary:                #12B070;
+  --primary-foreground:     #FFFFFF;
+  --secondary:              #F4F4F5;
+  --secondary-foreground:   #52525B;
+  --muted:                  #F4F4F5;
+  --muted-foreground:       #71717A;
+  --accent:                 #0D9488;
+  --accent-foreground:      #FFFFFF;
+  --border:                 #E4E4E7;
+  --input:                  #F4F4F5;
+  --ring:                   #12B070;
+
+  --chart-1: #12B070;
+  --chart-2: #0D9488;
+  --chart-3: #52525B;
+  --chart-4: #A1A1AA;
+  --chart-5: #E4E4E7;
+}
+
+/* ── Custom Font Scale Classes ── */
+html.text-sm-custom {
+  font-size: 14px;
+}
+html.text-base-custom {
+  font-size: 16px;
+}
+html.text-lg-custom {
+  font-size: 18px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ── Surface utility ── */
+.card-surface {
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: #090909; }
+::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3a3a;
+}
+
+/* ── Keyframes ── */
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50%       { opacity: 0.7; transform: scale(1.015); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.5; }
+  50%       { opacity: 1; }
+}
+
+@keyframes draw-line {
+  from { stroke-dashoffset: 600; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Utilities ── */
+.float-a { animation: float-gentle 6s ease-in-out infinite; }
+.float-b { animation: float-gentle 8s ease-in-out 1.5s infinite; }
+.float-c { animation: float-gentle 7s ease-in-out 0.8s infinite; }
+
+.pulse-dot { animation: pulse-dot 2.5s ease-in-out infinite; }
+.breathe   { animation: breathe 4s ease-in-out infinite; }
+
+/* Draw SVG path on scroll */
+.draw-on-enter {
+  stroke-dasharray: 600;
+  animation: draw-line 2s ease forwards;
+}
