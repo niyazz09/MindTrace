@@ -3,7 +3,7 @@ import logging
 from typing import AsyncGenerator, Dict, Any, List
 from groq import AsyncGroq
 from .provider import AIProvider
-from .schemas import JournalAIResult, WeeklyReportAIResult
+from .schemas import JournalAIResult, WeeklyReportAIResult, JournalAITextAnalysisResult
 from .parser import parse_json_response
 from .prompts import CHAT_SYSTEM_PROMPT_TEMPLATE, GREETING_SYSTEM_PROMPT
 from app.core.config import settings
@@ -34,6 +34,24 @@ Analyze the user's weekly check-in logs and generate a structured JSON wellbeing
 
 You must output ONLY valid JSON matching this schema. Do not add any conversational text outside the JSON object.
 """
+
+SYSTEM_ANALYZE_TEXT_PROMPT = """You are MindTrace, a warm, empathetic, and non-clinical wellbeing companion.
+Analyze the user's raw journal check-in text note and automatically detect their mood, tags, reflection, and analysis details.
+You must output a JSON response containing:
+1. "mood": An integer score between 1 (struggling) and 5 (excellent) reflecting their overall emotional state.
+2. "tags": A list of activities/themes detected, chosen strictly from: ["work", "sleep", "social", "family", "exams", "health", "other"].
+3. "reflection": A supportive, direct, 1-2 sentence reflection addressing their state. Never use clinical terms or diagnose conditions.
+4. "analysis": A structured object with:
+   - "emotion": Primary emotion detected in lowercase (e.g. contentment, anxiety, exhaustion, joy)
+   - "stress_level": Integer score between 1 (relaxed) and 10 (panic)
+   - "energy_level": Integer score between 1 (depleted) and 10 (vibrant)
+   - "positives": List of positive highlights, healthy choices, or expressions of gratitude
+   - "concerns": List of worries, anxieties, physical issues, or stress sources
+   - "recommendations": 1-2 gentle, non-clinical wellbeing suggestions (breath-work, walks, hydration)
+
+You must output ONLY valid JSON matching this schema. Do not add any conversational text outside the JSON object.
+"""
+
 
 class GroqProvider(AIProvider):
     """
@@ -204,3 +222,77 @@ class GroqProvider(AIProvider):
             }
         )
         return result.model_dump_json()
+
+    async def analyze_text(self, note: str) -> str:
+        """
+        Queries Groq Cloud API requesting structured JSON containing mood, tags, reflection, and analysis metrics.
+        Returns a serialized JSON string containing the results.
+        """
+        if self.is_mock:
+            return self._get_mock_text_analysis(note)
+
+        prompt = f"""Journal note text:
+"{note}"
+"""
+        try:
+            chat_completion = await self.client.chat.completions.create(
+                messages=[
+                    {"role": "system", "content": SYSTEM_ANALYZE_TEXT_PROMPT},
+                    {"role": "user", "content": prompt}
+                ],
+                model=DEFAULT_AI_MODEL if DEFAULT_AI_MODEL else "llama-3.3-70b-versatile",
+                temperature=DEFAULT_TEMPERATURE,
+                response_format={"type": "json_object"}
+            )
+            raw_response = chat_completion.choices[0].message.content
+            
+            # Parse and validate schema matching constraints
+            result = parse_json_response(raw_response, JournalAITextAnalysisResult)
+            if result:
+                return result.model_dump_json()
+                
+            raise ValueError("Groq returned invalid JSON schema.")
+        except Exception as e:
+            logger.error(f"Groq API analyze_text query failed: {e}. Falling back to mock fallback.")
+            return self._get_mock_text_analysis(note)
+
+    def _get_mock_text_analysis(self, note: str) -> str:
+        """Provide a dynamic mock response for check-in analysis when API key is missing."""
+        mood = 3
+        tags = ["other"]
+        note_lower = note.lower()
+        if "sleep" in note_lower or "tired" in note_lower or "exhausted" in note_lower:
+            tags.append("sleep")
+        if "friend" in note_lower or "social" in note_lower or "party" in note_lower:
+            tags.append("social")
+        if "work" in note_lower or "job" in note_lower or "office" in note_lower:
+            tags.append("work")
+        if "exam" in note_lower or "test" in note_lower or "study" in note_lower:
+            tags.append("exams")
+            
+        if any(w in note_lower for w in ["sad", "bad", "struggling", "depressed", "anxious", "stress"]):
+            mood = 2
+        elif any(w in note_lower for w in ["happy", "good", "great", "excellent", "vibrant", "wonderful"]):
+            mood = 4
+            
+        reflection_text = "Thank you for sharing your thoughts today. Reflecting on your daily experience builds emotional clarity."
+        if mood == 2:
+            reflection_text = "It sounds like today brought some heavier challenges. Remember to take gentle breaths and be kind to yourself."
+        elif mood >= 4:
+            reflection_text = "I'm so glad to hear you're experiencing a brighter state today! Let's cherish these positive moments."
+            
+        result = JournalAITextAnalysisResult(
+            mood=mood,
+            tags=tags,
+            reflection=reflection_text,
+            analysis={
+                "emotion": "heaviness" if mood <= 2 else ("contentment" if mood >= 4 else "neutrality"),
+                "stress_level": 6 if mood <= 2 else 3,
+                "energy_level": 4 if mood <= 2 else 7,
+                "positives": ["Expressed thoughts"],
+                "concerns": ["Heavier emotional indicators" if mood <= 2 else "None noted"],
+                "recommendations": ["Take a short 5-minute quiet walk or stretch."]
+            }
+        )
+        return result.model_dump_json()
+

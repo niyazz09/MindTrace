@@ -11,6 +11,25 @@ from app.ai.provider import AIProvider
 
 router = APIRouter()
 
+from pydantic import BaseModel
+
+class AnalyzeTextRequest(BaseModel):
+    note: str
+
+@router.post("/analyze-text")
+async def analyze_text(
+    payload: AnalyzeTextRequest,
+    current_user: User = Depends(get_current_user),
+    ai_provider: AIProvider = Depends(get_ai_provider)
+) -> Any:
+    """
+    Analyze raw journal notes to detect mood, tags, reflection, and metrics.
+    """
+    raw_result = await ai_provider.analyze_text(payload.note)
+    import json
+    return json.loads(raw_result)
+
+
 @router.post("/", response_model=JournalResponse, status_code=status.HTTP_201_CREATED)
 async def create_journal(
     entry_in: JournalCreate,

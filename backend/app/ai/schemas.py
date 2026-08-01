@@ -24,3 +24,11 @@ class WeeklyReportAIResult(BaseModel):
     """Structured output expected from the LLM when summarizing weekly wellbeing logs."""
     narrative: str = Field(..., description="Empathic 3-4 sentence narrative summary of their emotional arc and trends during the week.")
     insights: List[WeeklyReportInsightAISchema] = Field(default_factory=list, description="List of positive observations and potential warnings.")
+
+class JournalAITextAnalysisResult(BaseModel):
+    """Structured model wrapper for complete check-in note analysis, automatically detecting mood and tags."""
+    mood: int = Field(..., ge=1, le=5, description="Detected mood rating from 1 to 5")
+    tags: List[str] = Field(default_factory=list, description="Detected activity/wellbeing tags")
+    reflection: str = Field(..., description="Warm reflection response paragraph")
+    analysis: JournalAnalysis
+

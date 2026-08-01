@@ -47,3 +47,11 @@ class AIProvider(ABC):
         Generate a personalized, warm greeting based on user history context.
         """
         pass
+
+    @abstractmethod
+    async def analyze_text(self, note: str) -> str:
+        """
+        Analyze raw journal note text and automatically detect mood, tags, reflection, and analysis metrics.
+        """
+        pass
+

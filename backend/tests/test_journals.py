@@ -111,3 +111,18 @@ async def test_journal_soft_deletion(client: AsyncClient):
     # Verify direct queries return 404 (as if not existing)
     res_get = await client.get(f"/api/v1/journals/{entry_id}", headers=headers)
     assert res_get.status_code == 404
+
+@pytest.mark.asyncio
+async def test_analyze_text_endpoint(client: AsyncClient):
+    headers = await get_auth_headers(client, "seeker@mindtrace.com", "seeker_one")
+    payload = {"note": "I went to a social gathering today and slept great."}
+    response = await client.post("/api/v1/journals/analyze-text", json=payload, headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert "mood" in data
+    assert "tags" in data
+    assert "reflection" in data
+    assert "analysis" in data
+    assert data["mood"] == 4
+    assert "social" in data["tags"]
+

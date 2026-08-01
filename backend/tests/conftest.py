@@ -49,7 +49,24 @@ class MockAIProvider(AIProvider):
     async def extract_tags(self, note: str) -> list[str]:
         return ["test"]
 
+    async def analyze_text(self, note: str) -> str:
+        import json
+        return json.dumps({
+            "mood": 4,
+            "tags": ["social", "sleep"],
+            "reflection": "Mock test reflection support response.",
+            "analysis": {
+                "emotion": "contentment",
+                "stress_level": 2,
+                "energy_level": 8,
+                "positives": ["Mock positive feedback"],
+                "concerns": [],
+                "recommendations": ["Enjoy testing the system!"]
+            }
+        })
+
 @pytest.fixture(scope="session")
+
 def event_loop():
     """Setup session-wide asyncio event loop."""
     try:
