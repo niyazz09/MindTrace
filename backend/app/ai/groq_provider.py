@@ -1,6 +1,6 @@
 import json
 import logging
-from typing import AsyncGenerator, Dict, Any, List
+from typing import AsyncGenerator, Dict, Any, List, Optional
 from groq import AsyncGroq
 from .provider import AIProvider
 from .schemas import JournalAIResult, WeeklyReportAIResult, JournalAITextAnalysisResult
@@ -107,7 +107,13 @@ class GroqProvider(AIProvider):
             return self._get_mock_reflection(mood, tags, note)
 
     async def chat_stream(
-        self, user_message: str, history: List[Dict[str, Any]], context_snapshot: Dict[str, Any]
+        self, 
+        user_message: str, 
+        history: List[Dict[str, Any]], 
+        context_snapshot: Dict[str, Any],
+        ai_style: Optional[str] = None,
+        ai_length: Optional[str] = None,
+        ai_tone: Optional[str] = None
     ) -> AsyncGenerator[str, None]:
         """Streams back raw response tokens from the Llama model asynchronously."""
         if self.is_mock:
@@ -118,7 +124,33 @@ class GroqProvider(AIProvider):
         # Format system prompt using structured user context history summary
         system_prompt = CHAT_SYSTEM_PROMPT_TEMPLATE.format(context_snapshot=context_snapshot)
         
+        style_instructions = []
+        if ai_style == "empathetic":
+            style_instructions.append("Speak in an empathetic, warm, and highly supportive conversational tone.")
+        elif ai_style == "structured":
+            style_instructions.append("Format your responses with clear bullet points and structural key highlights.")
+        elif ai_style == "direct":
+            style_instructions.append("Provide direct, objective, and clear feedback without flowery conversational padding.")
+            
+        if ai_length == "short":
+            style_instructions.append("Keep your response very short (strictly 1 to 2 sentences).")
+        elif ai_length == "medium":
+            style_instructions.append("Provide a medium-length single paragraph response.")
+        elif ai_length == "detailed":
+            style_instructions.append("Provide a detailed analysis or in-depth reflection covering multiple points.")
+            
+        if ai_tone == "gentle":
+            style_instructions.append("Your guidance should be gentle, warm, comforting, and soft.")
+        elif ai_tone == "objective":
+            style_instructions.append("Maintain objective, analytical, and logical clarity in your observations.")
+        elif ai_tone == "motivational":
+            style_instructions.append("Be encouraging, inspiring, and motivational in your suggestions.")
+            
+        if style_instructions:
+            system_prompt += "\n\nAdditional formatting instructions: " + " ".join(style_instructions)
+
         messages = [{"role": "system", "content": system_prompt}]
+
         for msg in history:
             role = "assistant" if msg["role"] == "model" else "user"
             messages.append({"role": role, "content": msg["content"]})

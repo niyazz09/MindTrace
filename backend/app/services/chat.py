@@ -57,7 +57,13 @@ class ChatService:
         return new_session
 
     async def handle_message_flow(
-        self, user_id: str, session_id: str, user_message: str
+        self, 
+        user_id: str, 
+        session_id: str, 
+        user_message: str,
+        ai_style: str | None = None,
+        ai_length: str | None = None,
+        ai_tone: str | None = None
     ) -> AsyncGenerator[str, None]:
         """
         Coordinates message logic. Scans for crisis words, registers message history,
@@ -86,9 +92,17 @@ class ChatService:
 
         # Query provider stream generator
         full_response_chunks = []
-        async for chunk in self.ai_provider.chat_stream(user_message, messages_history, context_snapshot):
+        async for chunk in self.ai_provider.chat_stream(
+            user_message=user_message,
+            history=messages_history,
+            context_snapshot=context_snapshot,
+            ai_style=ai_style,
+            ai_length=ai_length,
+            ai_tone=ai_tone
+        ):
             full_response_chunks.append(chunk)
             yield chunk
+
 
         # Persist full completed response once stream finishes
         completed_response = "".join(full_response_chunks)

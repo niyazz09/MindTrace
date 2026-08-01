@@ -31,10 +31,17 @@ class MockAIProvider(AIProvider):
         })
         
     async def chat_stream(
-        self, user_message: str, history: list[dict], context_snapshot: dict
+        self, 
+        user_message: str, 
+        history: list[dict], 
+        context_snapshot: dict,
+        ai_style: str | None = None,
+        ai_length: str | None = None,
+        ai_tone: str | None = None
     ) -> AsyncGenerator[str, None]:
         yield "Mock stream token 1 "
         yield "Mock stream token 2"
+
         
     async def generate_greeting(self, context_summary: str) -> str:
         return "Welcome to test mode."

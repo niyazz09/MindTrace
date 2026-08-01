@@ -22,3 +22,7 @@ class ChatMessageRequest(BaseModel):
     """Parameters required to send a chat message."""
     session_id: str = Field(..., description="Active session ID mapping")
     message: str = Field(..., min_length=1, max_length=2000, description="Message text from user")
+    ai_style: Optional[str] = Field(None, description="AI companion dialog style")
+    ai_length: Optional[str] = Field(None, description="AI companion response length")
+    ai_tone: Optional[str] = Field(None, description="AI companion reflection tone")
+

@@ -45,10 +45,16 @@ async def send_chat_message(
     
     async def event_generator() -> AsyncGenerator[str, None]:
         async for chunk in chat_service.handle_message_flow(
-            current_user.id, payload.session_id, payload.message
+            user_id=current_user.id,
+            session_id=payload.session_id,
+            user_message=payload.message,
+            ai_style=payload.ai_style,
+            ai_length=payload.ai_length,
+            ai_tone=payload.ai_tone
         ):
             # Enforce SSE formatting
             yield f"data: {chunk}\n\n"
+
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")
 

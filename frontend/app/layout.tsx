@@ -33,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={inter.className} style={{ backgroundColor: '#090909' }}>
+    <html lang="en" className={inter.className}>
       <body>
         <AuthProvider>
           <SettingsProvider>

@@ -18,12 +18,19 @@ class AIProvider(ABC):
 
     @abstractmethod
     async def chat_stream(
-        self, user_message: str, history: List[Dict[str, Any]], context_snapshot: Dict[str, Any]
+        self, 
+        user_message: str, 
+        history: List[Dict[str, Any]], 
+        context_snapshot: Dict[str, Any],
+        ai_style: str | None = None,
+        ai_length: str | None = None,
+        ai_tone: str | None = None
     ) -> AsyncGenerator[str, None]:
         """
         Stream a chat response token-by-token for SSE implementation.
         """
         pass
+
 
     @abstractmethod
     async def generate_weekly_report(
