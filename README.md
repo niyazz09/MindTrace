@@ -1,140 +1,296 @@
+<div align="center">
 
-
-# 🧠 MindTrace
+# MindTrace
 
 ### AI-Powered Emotional Wellbeing Companion
 
-MindTrace helps you log your daily thoughts, surface emotional patterns, and check in with **Trace** — a warm, context-aware AI companion that remembers your history and reflects it back with empathy, not clinical jargon.
+MindTrace helps users track emotions, identify mood patterns, and receive personalized AI-guided support through meaningful conversations with **Trace**, a context-aware AI companion.
 
-[![Backend CI](https://img.shields.io/github/actions/workflow/status/your-org/MindTrace/ci.yml?branch=main&label=backend%20CI)](../../actions)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](backend/requirements.txt)
-[![Next.js](https://img.shields.io/badge/next.js-14-black)](frontend/package.json)
-[![License](https://img.shields.io/badge/license-MIT-lightgrey)](#license)
+[![Backend CI](https://img.shields.io/github/actions/workflow/status/niyazz09/MindTrace/ci.yml?branch=main&label=Backend%20CI)](../../actions)
+[![Python](https://img.shields.io/badge/Python-3.10+-blue)](backend/requirements.txt)
+[![Next.js](https://img.shields.io/badge/Next.js-14-black)](frontend/package.json)
+[![License](https://img.shields.io/badge/License-MIT-lightgrey)](#license)
 
-[Live Demo](#) · [Report a Bug](../../issues) · [Request a Feature](../../issues)
+</div>
+
+---
+
+## Overview
+
+MindTrace is a full-stack AI-powered emotional wellbeing platform that combines guided journaling, mood tracking, and conversational AI to help users better understand their emotional health.
+
+Every journal entry is analyzed for mood, emotional tone, and wellbeing tags before being incorporated into the long-term context used by **Trace** during future conversations and weekly reports.
+
+> MindTrace is designed for emotional support and self-reflection. It is not a clinical diagnosis or therapy platform.
+
+---
+
+
+
+## Demo
 
 
 
 ---
 
-## ✨ Overview
-
-MindTrace pairs a guided daily check-in with a persistent AI companion so that emotional patterns don't just get logged — they get *understood*. Every entry is analyzed for mood, tags, and tone, then folded into the context Trace uses in conversation and in weekly summaries.
-
-> **Non-clinical by design.** MindTrace is not a diagnostic or therapy tool. Messages are scanned for crisis language before ever reaching the AI model, and flagged conversations are routed straight to a crisis-intervention response instead of a model-generated reply.
-
-## 🌟 Key Features
+## Features
 
 | Feature | Description |
-|---|---|
-| 🗣️ **Guided Check-In** | A conversational wizard where Trace asks guided questions and auto-detects mood (1–5) and wellbeing tags from natural language. |
-| 📊 **Interactive Dashboard** | An SVG donut chart visualizing mood distribution, with average score and percentage breakdowns. |
-| 🤝 **Trace, the Companion** | A context-aware chatbot that references past entries and explains patterns supportively, without diagnosing. |
-| 📄 **Weekly Reports** | AI-generated narrative summaries and insights, exportable as `.txt` files. |
-| 🎛️ **Deep Personalization** | Light/dark themes, adjustable typography scale, and configurable AI tone, style, and response length. |
-| 🛡️ **Crisis Detection** | Keyword-based safety scanning intercepts high-risk messages before they reach the LLM. |
+|----------|-------------|
+| Guided Daily Check-In | Conversational mood logging with automatic emotion analysis |
+| AI Companion | Context-aware AI that remembers previous conversations |
+| Mood Analytics | Interactive dashboard with emotional trends |
+| Weekly Reports | AI-generated summaries and emotional insights |
+| Journal | Secure personal journal with mood history |
+| Personalization | Theme, typography, and AI response customization |
+| Crisis Detection | High-risk messages are intercepted before reaching the AI |
 
-## 🏗️ Tech Stack
+---
 
-**Frontend** — Next.js 14 (App Router) · React · Tailwind CSS · Framer Motion · Context API for auth & settings state
+## Tech Stack
 
-**Backend** — FastAPI (Python 3.10+) · MongoDB Atlas via Motor (async) · JWT auth with bcrypt · Pydantic-validated schemas
+### Frontend
 
-**AI** — Groq Cloud (`llama-3.3-70b-versatile`) for structured JSON completions and streaming chat, with automatic mock-mode fallback for local development
+- Next.js 14
+- React
+- TypeScript
+- Tailwind CSS
+- Framer Motion
 
-## 📁 Project Structure
+### Backend
+
+- FastAPI
+- Python 3.10+
+- MongoDB Atlas
+- Motor
+- JWT Authentication
+- Pydantic
+
+### AI
+
+- Groq Cloud
+- Llama 3.3 70B Versatile
+
+---
+
+## Architecture
+
+```
+                Next.js Frontend
+                       │
+                       ▼
+                 FastAPI Backend
+                       │
+          ┌────────────┴────────────┐
+          ▼                         ▼
+     MongoDB Atlas            Groq LLM API
+          │                         │
+          └────────────┬────────────┘
+                       ▼
+              Trace AI Companion
+```
+
+---
+
+## Project Structure
 
 ```
 MindTrace/
+│
 ├── backend/
 │   ├── app/
-│   │   ├── ai/           # AI provider abstraction, prompts, schemas
-│   │   ├── api/routes/   # FastAPI route handlers
-│   │   ├── core/         # config & security (JWT, hashing)
-│   │   ├── entities/     # DB models
-│   │   ├── repositories/ # Mongo data access layer
-│   │   ├── schemas/      # request/response models
-│   │   ├── services/     # business logic
-│   │   └── utils/        # crisis detection, helpers
+│   │   ├── ai/
+│   │   ├── api/
+│   │   ├── core/
+│   │   ├── entities/
+│   │   ├── repositories/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── utils/
 │   └── tests/
-└── frontend/
-    ├── app/               # Next.js App Router pages (chat, dashboard, journal, reports, settings)
-    ├── components/        # UI components
-    └── lib/               # API client, auth & settings contexts
+│
+├── frontend/
+│   ├── app/
+│   ├── components/
+│   ├── lib/
+│   └── public/
+│
+├── docs/
+│   ├── banner.png
+│   ├── home.png
+│   ├── dashboard.png
+│   ├── chat.png
+│   ├── journal.png
+│   ├── report.png
+│   ├── settings.png
+│   └── demo.gif
+│
+├── README.md
+└── LICENSE
 ```
 
-## 🚀 Getting Started
+---
+
+## Getting Started
 
 ### Prerequisites
+
 - Python 3.10+
 - Node.js 18+
-- A MongoDB Atlas cluster
-- A Groq API key ([console.groq.com](https://console.groq.com))
+- MongoDB Atlas
+- Groq API Key
 
-### 1. Backend
+### Clone the Repository
+
+```bash
+git clone https://github.com/niyazz09/MindTrace.git
+
+cd MindTrace
+```
+
+---
+
+## Backend Setup
 
 ```bash
 cd backend
+
 python -m venv venv
-source venv/bin/activate   # Windows: .\venv\Scripts\Activate.ps1
+
+# Windows
+venv\Scripts\activate
+
+# Linux/macOS
+source venv/bin/activate
+
 pip install -r requirements.txt
 ```
 
-Create `backend/.env`:
+Create `.env`
 
 ```env
-MONGODB_URL="mongodb+srv://..."
-DATABASE_NAME="mindtrace"
-GROQ_API_KEY="gsk_..."
-SECRET_KEY="your-super-secret-jwt-key"
-ALLOWED_ORIGINS="http://localhost:3000"
+MONGODB_URL=
+DATABASE_NAME=
+GROQ_API_KEY=
+SECRET_KEY=
+ALLOWED_ORIGINS=http://localhost:3000
 ```
+
+Run the server
 
 ```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-Swagger docs: **http://127.0.0.1:8000/docs**
+Swagger Documentation
 
-### 2. Frontend
+```
+http://localhost:8000/docs
+```
+
+---
+
+## Frontend Setup
 
 ```bash
 cd frontend
+
 npm install
 ```
 
-Create `frontend/.env.local`:
+Create `.env.local`
 
 ```env
-NEXT_PUBLIC_API_URL="http://localhost:8000"
+NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
+
+Start the application
 
 ```bash
 npm run dev
 ```
 
-Open **http://localhost:3000**
+Open
 
-## 🧪 Testing
-
-```bash
-cd backend
-python -m pytest
 ```
-
-CI runs lint (Ruff) and the full pytest suite against a MongoDB service container on every push/PR to `main`.
-
-## 🛡️ Non-Clinical Disclaimer
-
-MindTrace is **not** a clinical diagnostic tool or a substitute for professional mental health care. Messages indicating crisis, self-harm, or suicidal ideation are automatically flagged and routed to crisis-hotline resources rather than an AI-generated response.
-
-## 🤝 Contributing
-
-Issues and pull requests are welcome. Please open an issue first for significant changes so we can discuss the approach.
-
-## 📄 License
-
-Distributed under the MIT License. See `LICENSE` for details.
+http://localhost:3000
+```
 
 ---
 
+## API Overview
+
+| Method | Endpoint | Description |
+|----------|----------|-------------|
+| POST | /auth/register | Register a new user |
+| POST | /auth/login | Authenticate user |
+| GET | /journal | Retrieve journal entries |
+| POST | /journal | Create journal entry |
+| POST | /chat | Chat with Trace |
+| GET | /reports/weekly | Generate weekly report |
+
+---
+
+## Testing
+
+```bash
+cd backend
+
+pytest
+```
+
+---
+
+## Roadmap
+
+- [x] AI Chat
+- [x] Mood Detection
+- [x] Journal
+- [x] Weekly Reports
+- [x] Dashboard
+- [ ] Voice Conversations
+- [ ] Mobile Application
+- [ ] Offline Mode
+- [ ] Calendar Integration
+- [ ] Smart Notifications
+
+---
+
+## Contributing
+
+Contributions are welcome.
+
+1. Fork the repository.
+2. Create a feature branch.
+
+```bash
+git checkout -b feature-name
+```
+
+3. Commit your changes.
+
+```bash
+git commit -m "Add feature"
+```
+
+4. Push the branch.
+
+```bash
+git push origin feature-name
+```
+
+5. Open a Pull Request.
+
+---
+
+## License
+
+This project is licensed under the MIT License.
+
+---
+
+<div align="center">
+
+Built with Next.js, FastAPI, MongoDB Atlas, and Groq Llama 3.3.
+
+Developed by the MindTrace Team.
