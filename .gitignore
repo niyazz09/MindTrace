@@ -4,6 +4,7 @@
 .env
 .env.*
 !.env.example
+!.env.production
 backend/.env
 frontend/.env.local
 
@@ -12,6 +13,7 @@ frontend/.env.local
 # =========================
 __pycache__/
 *.py[cod]
+*$py.class
 *.pyo
 *.pyd
 *.so
@@ -19,10 +21,10 @@ __pycache__/
 # Virtual Environments
 venv/
 .venv/
-ENV/
 env/
+ENV/
 
-# Python build
+# Python Build & Testing
 build/
 dist/
 *.egg-info/
@@ -38,12 +40,11 @@ htmlcov/
 node_modules/
 .next/
 out/
-dist/
 dist-ssr/
 coverage/
 *.tsbuildinfo
 
-# Package managers
+# Package Managers
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
